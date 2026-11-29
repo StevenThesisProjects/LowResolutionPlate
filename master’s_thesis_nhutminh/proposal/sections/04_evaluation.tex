@@ -4,26 +4,24 @@
 
 \subsection{Deliverables}
 
-Table~\ref{tab:deliverables} lists the artifacts that will be handed over, with their state on the
-proposal date.
+Table~\ref{tab:deliverables} lists the artifacts that will be handed over and the week each one is
+due.
 
 \begin{table}[tbp]
 \centering
 \caption{Deliverables.}
 \label{tab:deliverables}
-\begin{tabularx}{\textwidth}{@{}L P{38mm} l@{}}
+\begin{tabularx}{\textwidth}{@{}L P{52mm} l@{}}
 \toprule
-Deliverable & Content & State \\
+Deliverable & Content & Due \\
 \midrule
-Production-ready source code repository with comprehensive README instructions & Model, FastAPI backend, tests & \Done \\
- & React frontend, release tag \code{v1.0} & \Plan \\
-Automated deployment configuration scripts & Docker Compose with PostgreSQL, backup and restore scripts, \code{.env.example} & \Done \\
- & \code{web} service, tunnel token, production settings & \Plan \\
-Comprehensive API documentation & OpenAPI 3.1 (Swagger UI, ReDoc), one page per endpoint, database schema & \Done \\
-User manuals and architectural documentation & Operator guide, administrator guide, design decisions (ADRs) & \Plan \\
-CI/CD workflows & GitHub Actions for pull requests and releases & \Plan \\
-Model package and evaluation reports & Frozen checkpoint with manifest; statistics, parity, latency, user study & \Plan \\
-Thesis chapters and demo & Chapters 3--5, demo script, backup video & \Plan \\
+Production-ready source code repository with comprehensive README instructions & Model serving code, FastAPI backend, React frontend, tests; release tag \code{v1.0} & W12 \\
+Automated deployment configuration scripts & Docker Compose with PostgreSQL, \code{web} and tunnel services, backup and restore scripts, \code{.env.example} & W9 \\
+Comprehensive API documentation & OpenAPI 3.1 (Swagger UI, ReDoc), one page per endpoint, database schema & W7 \\
+User manuals and architectural documentation & Design decisions (ADRs); operator guide and administrator guide & W3, W11 \\
+CI/CD workflows & GitHub Actions for pull requests and releases & W4 \\
+Model package and evaluation reports & Frozen checkpoint with manifest; statistics, parity, latency, user study & W6--10 \\
+Thesis chapters and demo & Chapters 3--5, demo script, backup video & W11--12 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -55,45 +53,32 @@ Usability Testing & 5 users, SUS questionnaire, timed review with and without th
 \end{tabularx}
 \end{table}
 
-\textbf{Results so far.} The Week~2 backend passes 12 of 12 automated tests. Sending the 999
-validation tracks through the API gives the same plates as the offline evaluation for all 999 tracks,
-with greedy and with constrained decoding, both natively and in Docker; accuracy through the API is
-$79.78\%$, equal to the offline seed-42 run. In a load test with a 40-track batch writing, five clients
-posting single tracks and five clients polling, review-queue reads took 8\,ms at p50 and 46\,ms at p95,
-batch-progress reads 6\,ms and 20\,ms, with no errors. Single-track latency on CPU is about 270\,ms
-natively on the development laptop and 192.75\,ms on the lab server; inside Docker Desktop on macOS it
-is 810--910\,ms, so the official measurement will be taken on the Linux demo host in Week~6.
-Fig.~\ref{fig:multiseed} shows the multi-seed model results.
-
-\fig{multiseed.png}{Exact-match accuracy on the 999 validation tracks. Error bars show the standard
-deviation over seeds 42, 100 and 2026.}{fig:multiseed}
-
-On the same tracks, the super-resolved frames reach a PSNR of 16.59\,dB and an SSIM of 0.397, against
-15.87\,dB and 0.354 for bicubic upscaling. Across the three seeds, 741 tracks are read correctly every
-time and 143 are wrong every time; the second group is the input for the error analysis in Week~5.
+\textbf{Performance measurements.} Latency is measured on the Linux demo host, because Docker
+Desktop on macOS adds virtualization overhead that a production host does not have. The tracks that
+every seed misreads form the input for the error analysis in Week~5.
 
 \subsection{Success Metrics and SLA Compliance}
 
-Table~\ref{tab:kpi} lists the indicators used to judge the final system, with the value measured so
-far where one exists.
+Table~\ref{tab:kpi} lists the indicators used to judge the final system and the week in which each
+one is measured.
 
 \begin{table}[tbp]
 \centering
 \caption{Key performance indicators.}
 \label{tab:kpi}
-\begin{tabularx}{\textwidth}{@{}L P{27mm} P{22mm}@{}}
+\begin{tabularx}{\textwidth}{@{}L P{38mm} l@{}}
 \toprule
-KPI & Target & Current \\
+KPI & Target & Measured in \\
 \midrule
-Exact-match accuracy, validation (3 seeds) & $\ge 79\%$ & 79.95\% $\pm$ 0.15 \\
+Exact-match accuracy, validation (3 seeds) & $\ge 79\%$, with paired tests against the baseline & W3 \\
 Exact-match accuracy, sealed test set & reported once with 95\% CI & W6 \\
 Precision of auto-accepted tracks & $\ge 95\%$ & W5 \\
-Coverage (share auto-accepted) & reported at $\tau^{*}$ & 88.8\% at $\tau=0.90$ (provisional) \\
-API vs.\ offline parity & 0 divergent tracks & 0 of 999 \\
-Single-track latency on CPU & p95 $\le 1$\,s & $\approx$0.27\,s (native) \\
-Batch of 1{,}000 tracks & $\le 20$\,min, 0 errors & $\approx$11\,min (estimate) \\
+Coverage (share auto-accepted) & reported at $\tau^{*}$ & W5 \\
+API vs.\ offline parity & 0 divergent tracks & W7 \\
+Single-track latency on CPU & p95 $\le 1$\,s & W6 \\
+Batch of 1{,}000 tracks & $\le 20$\,min, 0 errors & W10 \\
 Availability during demo and user tests & $\ge 99\%$ of health checks OK & W9--12 \\
-Data protection & RPO $\le 6$\,h, RTO $< 5$\,min & restore tested on Oct.\ 22 \\
+Data protection & RPO $\le 6$\,h, RTO $< 5$\,min (restore drill) & W9 \\
 Usability & SUS $\ge 68$ & W10 \\
 Review time per flagged track & $-30\%$ vs.\ manual & W10 \\
 \bottomrule

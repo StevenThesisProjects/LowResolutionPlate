@@ -1,9 +1,10 @@
-% Gantt chart, 12 weeks from October 5 to December 27, 2026 (Section 5.2).
+% Gantt chart, 12 weeks from December 15, 2026 to March 8, 2027 (Section 5.2).
+% Weeks run Tuesday to Monday; W8 (Feb 2--8, 2027) holds the Lunar New Year (Tet) and is a buffer.
 \documentclass[border=1pt]{standalone}
 \input{figstyle}
 \usepackage{pgfgantt}
-\newganttchartelement{donebar}{donebar/.style={draw=cBlue, fill=cBlue!45, line width=0.5pt},
-  donebar label font=\figfont, donebar label node/.append style={align=right}}
+\newganttchartelement{holidaybar}{holidaybar/.style={draw=cGray!70, fill=cGray!25, line width=0.5pt},
+  holidaybar label font=\figfont\itshape, holidaybar label node/.append style={align=right}}
 \begin{document}
 \begin{ganttchart}[
     hgrid={*1{draw=cGray!25, dotted}}, vgrid={*1{draw=cGray!25, dotted}},
@@ -15,44 +16,47 @@
     group label font=\figfont\bfseries,
     milestone/.style={draw=cOrange, fill=cOrange}, milestone height=0.55, milestone left shift=0.25, milestone right shift=-0.25,
     milestone label font=\figfont\itshape\color{cOrange},
-    today=4, today offset=0.1, today label={proposal date, Oct 26},
+    today=1, today offset=0, today label={proposal submission, Dec 15},
     today rule/.style={draw=cGreen, dashed, line width=0.8pt}, today label font=\lblfont\bfseries\color{cGreen},
     canvas/.style={draw=cGray!60, line width=0.5pt},
   ]{1}{12}
-  \gantttitle{Weeks (October 5 -- December 27, 2026)}{12} \\
+  \gantttitle{Weeks (December 15, 2026 -- March 8, 2027)}{12} \\
   \gantttitlelist{1,...,12}{1} \\
   \ganttgroup{1.1 Requirements, scope}{1}{1} \\
-  \ganttdonebar{Scope, splits, reproducibility}{1}{1} \\
+  \ganttbar{Scope, MoSCoW, license, splits}{1}{1} \\
   \ganttgroup{1.2 Model validation}{2}{6} \\
-  \ganttdonebar{Multi-seed runs}{2}{2} \\
+  \ganttbar{Retrain on new split}{2}{2} \\
   \ganttbar{Metrics, McNemar, bootstrap}{3}{3} \\
   \ganttbar{Ablation (DCN, MF, EMA, $F$)}{4}{4} \\
   \ganttbar{Threshold $\tau$, error analysis}{5}{5} \\
   \ganttbar{Freeze, held-out test, latency}{6}{6} \\
-  \ganttgroup{1.3 Architecture, DB}{2}{3} \\
-  \ganttdonebar{API contract, DB schema}{2}{2} \\
+  \ganttgroup{1.3 Architecture, DB}{1}{3} \\
+  \ganttbar{API contract, DB schema}{1}{2} \\
   \ganttbar{ADRs, design review}{3}{3} \\
   \ganttgroup{1.4 Backend}{2}{7} \\
-  \ganttdonebar{Core API, batch, review}{2}{2} \\
+  \ganttbar{Core API, batch, review}{2}{3} \\
   \ganttbar{Hardening, parity report}{6}{7} \\
-  \ganttgroup{1.5 Frontend}{6}{9} \\
-  \ganttbar{Single, batch, review screens}{6}{8} \\
+  \ganttgroup{1.5 Frontend}{5}{9} \\
+  \ganttbar{Single, batch, review screens}{5}{7} \\
   \ganttbar{Mobile layout, polish}{9}{9} \\
   \ganttgroup{1.6 DevOps, deployment}{2}{9} \\
-  \ganttdonebar{Docker, PostgreSQL, backup}{2}{2} \\
+  \ganttbar{Docker, PostgreSQL, backup}{2}{3} \\
   \ganttbar{CI/CD workflows}{3}{4} \\
-  \ganttbar{Tunnel + Access, web service}{9}{9} \\
-  \ganttgroup{1.7 Testing, evaluation}{7}{10} \\
-  \ganttbar{Security scans, error cases}{7}{9} \\
+  \ganttbar{Tunnel + Access, demo host}{9}{9} \\
+  \ganttgroup{1.7 Testing, evaluation}{6}{10} \\
+  \ganttbar{Security scans, error cases}{6}{7} \\
   \ganttbar{E2E, load, user study (SUS)}{10}{10} \\
   \ganttgroup{1.8 Documentation, closure}{4}{12} \\
   \ganttbar{Thesis ch.\ 3 (method)}{4}{4} \\
   \ganttbar{Thesis ch.\ 4--5, demo script}{11}{11} \\
   \ganttbar{Dry run, release \code{v1.0}}{12}{12} \\
+  \ganttholidaybar{\vn{Tết} holiday (buffer)}{8}{8} \\
+  \ganttmilestone{M1 scope fixed}{1} \\
+  \ganttmilestone{M2 API contract, schema}{2} \\
   \ganttmilestone{M3 statistical gate}{3} \\
   \ganttmilestone{M4 model frozen}{6} \\
   \ganttmilestone{M5 API v1 complete}{7} \\
-  \ganttmilestone{M6 MVP web app}{8} \\
+  \ganttmilestone{M6 MVP web app}{7} \\
   \ganttmilestone{M7 public demo}{9} \\
   \ganttmilestone{M8 test cycle done}{10} \\
   \ganttmilestone{M9 release, defense}{12}

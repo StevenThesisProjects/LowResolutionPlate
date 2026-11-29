@@ -62,7 +62,7 @@ the current workflow with the proposed one, and the problem breaks down into fiv
 
 \begin{description}
   \item[P1. Accuracy.] On the 999 validation tracks, a single-frame CRNN reads $74.45\%$ of tracks
-        correctly and the multi-frame CRNN+STN baseline, retrained on this codebase, reads
+        correctly and the multi-frame CRNN+STN baseline, retrained on the same data split, reads
         $75.78\%$. About one plate in four is wrong.
   \item[P2. No reliability signal.] Results come without a usable confidence, so the operator has
         to check every plate to find the wrong ones.
@@ -79,8 +79,8 @@ the current workflow with the proposed one, and the problem breaks down into fiv
 
 \subsection{Research Objectives / Questions}
 
-Table~\ref{tab:objectives} states the engineering objectives in SMART form. Week~1 starts on
-October 5, 2026.
+Table~\ref{tab:objectives} states the engineering objectives in SMART form. Week~1 starts on the
+proposal submission date, December 15, 2026, and Week~12 ends on March 8, 2027.
 
 \begin{table}[tbp]
 \centering
@@ -93,7 +93,7 @@ ID & Objective & Measurable target & Due \\
 O1 & Validate the model & Mean $\pm$ std over 3 seeds $\ge 79\%$ on validation; paired McNemar test and bootstrap 95\% CI against the baseline; one run on a sealed 1{,}000-track test set & W3, W6 \\
 O2 & Selective prediction & Threshold $\tau$ that gives $\ge 95\%$ precision on auto-accepted validation tracks; coverage reported & W5 \\
 O3 & REST API & 0 divergent tracks of 999 between API and offline model; p95 latency $\le 1$\,s per track on CPU & W7 \\
-O4 & Web interface & Single-track, batch and review screens usable on desktop and mobile browsers & W8--9 \\
+O4 & Web interface & Single-track, batch and review screens usable on desktop and mobile browsers & W7, W9 \\
 O5 & Reliable operation & 1{,}000-track batch with no error; 30/30 end-to-end cases pass; RPO $\le 6$\,h, RTO $< 5$\,min & W9--12 \\
 O6 & User value & 5-user study with SUS $\ge 68$ \cite{brooke1996sus}; $\ge 30\%$ less review time per flagged track than manual reading & W10 \\
 \bottomrule
