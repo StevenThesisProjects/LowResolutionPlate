@@ -11,9 +11,9 @@ abstain from a reading.
 \textbf{Commercial ALPR services and cloud OCR.} Rekor (the company behind OpenALPR)
 \cite{openalpr}, Plate Recognizer \cite{platerecognizer} and the text detection feature of Amazon
 Rekognition are mature products, and dedicated ALPR systems are common in parking access control.
-They handle many countries and camera types, scale on demand and come with documentation and
-support. They take one image per request, and the cloud versions process images on the provider's
-servers, with a price per call.
+They support many countries and camera types, scale on demand, and come with documentation and
+support. Each request carries one image, and the cloud versions process it on the provider's servers
+and charge per call.
 
 \textbf{Open-source OCR libraries.} The open-source OpenALPR engine \cite{openalpr} and general OCR
 systems such as PP-OCR can be self-hosted and adapted. They are designed for images in which the
@@ -49,8 +49,8 @@ Research LR models & 1--5 frames & training code & Target the right images; pack
 
 \subsection{Technical gaps / Limitations of current approaches}
 
-The solutions above work in the settings they were built for. For low-resolution surveillance
-tracks, the material reviewed leaves five needs open.
+The solutions above work in the settings they were built for, but on low-resolution surveillance
+tracks they leave five needs open.
 
 \begin{description}
   \item[G1. Resolution.] At five to seven pixels per character, the input is below the range that
@@ -70,13 +70,19 @@ tracks, the material reviewed leaves five needs open.
 \subsection{Rationale for the selected approach and stack}
 
 \textbf{Model.} MF-SR-OCR addresses G1 and G2. It rectifies, aligns, super-resolves and fuses five
-frames in one network and reaches $79.95\%\pm0.15$ over three seeds, against $75.78\%$ for the
-retrained CRNN+STN baseline (Fig.~\ref{fig:multiseed}). A variant without the super-resolution
-branch (J1) reaches $80.45\%\pm0.45$; paired McNemar tests per seed give $p=0.91$, $0.43$ and
-$0.64$, so the two are statistically indistinguishable on this data.
+frames in one network. The FISAT 2026 paper reports $79.95\%\pm0.15$ for it over three seeds,
+against $75.78\%$ for the CRNN+STN baseline retrained on the same split (Fig.~\ref{fig:multiseed}).
+The same paper reports two reduced variants: one without the super-resolution branch
+(\emph{w/o SR}, $80.45\%\pm0.45$) and one that keeps the branch but does not upscale
+(\emph{SR$\times$1}, $79.48\%\pm0.44$). The gap between MF-SR-OCR and the w/o SR variant lies
+within the seed-to-seed variation, and the paired tests in Week~3 check it formally.
 MF-SR-OCR is served because it has the lowest seed-to-seed spread and because its super-resolved
-frames can be shown to reviewers. Whether those frames help reviewers is tested in RQ3. J1 needs
-$4.17\times$ fewer operations per track and remains available as a fallback through configuration.
+frames can be shown to reviewers. Whether those frames help reviewers is tested in RQ3. The w/o SR
+variant needs $4.17\times$ fewer operations per track and remains available as a fallback through
+configuration.
+
+\fig{multiseed.png}{Exact-match accuracy on the 999 validation tracks. Error bars show the standard
+deviation over seeds 42, 100 and 2026.}{fig:multiseed}
 
 \textbf{Architecture.} Table~\ref{tab:arch} compares three options. With one developer and one CPU
 host, and a model that should be loaded only once, a modular monolith is the simplest fit.
@@ -97,8 +103,9 @@ Serverless functions & No server to manage & Cold starts would reload the model;
 \end{table}
 
 \textbf{Database.} The workload mixes long batch writes with frequent reads from the review screen.
-Table~\ref{tab:db} compares the options. PostgreSQL was chosen; in a Week~2 load test, review-queue
-reads stayed at $46$\,ms p95 with no errors while a batch was writing (Section~\ref{sec:vv}).
+Table~\ref{tab:db} compares the options. PostgreSQL is chosen because its MVCC lets review-queue
+reads proceed while a batch is writing; the target is a read p95 of at most 100\,ms during a batch
+(Section~\ref{sec:vv}).
 
 \begin{table}[tbp]
 \centering
@@ -108,7 +115,7 @@ reads stayed at $46$\,ms p95 with no errors while a batch was writing (Section~\
 \toprule
 Option & Strengths & Costs for this project \\
 \midrule
-SQLite (first roadmap) & No server; one file & One writer at a time \cite{sqlite_lock}, so reviewers wait behind batch writes; no hot backup tool \\
+SQLite & No server; one file & One writer at a time \cite{sqlite_lock}, so reviewers wait behind batch writes; no hot backup tool \\
 \textbf{PostgreSQL 16} (chosen) & MVCC: reads and writes do not block each other \cite{postgres_mvcc}; \code{JSONB}, \code{UUID}, \code{CHECK}; hot backup with \code{pg\_dump} & One more container to run and back up \\
 MongoDB & Flexible documents & The data is relational (batch, prediction, review); joins and constraints would move into application code \\
 \bottomrule
@@ -116,36 +123,45 @@ MongoDB & Flexible documents & The data is relational (batch, prediction, review
 \end{table}
 
 \textbf{Backend, API style and frontend.} FastAPI \cite{fastapi} keeps the service in Python, so the
-API reuses the exact preprocessing of the training code, and its output matches the offline model on
-all 999 validation tracks. FastAPI also generates the OpenAPI description. REST with JSON fits
+API can reuse the exact preprocessing of the training code and its output can be checked track by
+track against the offline model. FastAPI also generates the OpenAPI description. REST with JSON fits
 browser clients and file uploads; errors follow RFC~9457. gRPC would need a proxy layer for browsers
-and brings no clear gain at this load. Batch progress uses polling for now; Server-Sent Events are an option if
-polling becomes a cost. For the frontend, Gradio, Streamlit and React were compared in
-Week~1. React was chosen because the review screen needs custom interaction (suggestion buttons,
+and brings no clear gain at this load. Batch progress uses polling; Server-Sent Events remain an
+option if polling becomes a cost. For the frontend, Gradio, Streamlit and React were compared.
+React is chosen because the review screen needs custom interaction (suggestion buttons,
 per-character highlights) and the author has production experience with it. Its extra cost of two to
-three weeks is contained by freezing the interface at three screens after Week~8.
+three weeks is contained by freezing the interface at three screens after Week~7.
 
 \textbf{Deployment.} Docker Compose runs the whole stack on one host with one command; Kubernetes
 would add a control plane that a single CPU host does not need. Cloudflare Tunnel with Cloudflare
 Access gives a public demo address without opening an inbound port and adds
-sign-in in front of an API that has no accounts of its own. Table~\ref{tab:stack} summarizes the
-stack.
+sign-in in front of an API that has no accounts of its own.
+
+\textbf{Selected technology stack.} Table~\ref{tab:stack} lists the technologies the project will use,
+layer by layer, and the role of each one.
 
 \begin{table}[tbp]
 \centering
-\caption{Technology stack.}
+\caption{Selected technology stack.}
 \label{tab:stack}
-\begin{tabularx}{\textwidth}{@{}>{\bfseries}P{20mm} P{34mm} L@{}}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}P{19mm} P{44mm} L@{}}
 \toprule
-Layer & Choice & Note \\
+Layer & Technology & Role in the project \\
 \midrule
-Model & PyTorch, MF-SR-OCR (EMA weights) & CPU inference, 0.19--0.27\,s per track natively \\
-Backend & Python 3.11, FastAPI, Uvicorn & Pydantic schemas form the API contract \\
-Database & PostgreSQL 16, psycopg 3 pool & Text results only; no images \\
-Frontend & React, Vite, Tailwind CSS & Three screens, desktop and mobile \\
-Packaging & Docker, Docker Compose & Profiles for optional services \\
-Access & Cloudflare Tunnel and Access & Outbound-only connection, sign-in at the edge \\
-CI/CD & GitHub Actions, GHCR & Lint, tests, scans, image build \\
+Model & PyTorch 2 (CPU build), torchvision; MF-SR-OCR with EMA weights & CPU-only inference from the read-only checkpoint \\
+Preprocessing & OpenCV (headless), Albumentations, NumPy & The same transforms as in training, so API and offline results match \\
+Backend & Python 3.11, FastAPI, Uvicorn, Pydantic v2, pydantic-settings, python-multipart & REST API under \code{/api/v1}; schemas form the API contract; settings from environment variables; multipart uploads \\
+Database & PostgreSQL 16, psycopg 3 with \code{psycopg\_pool} & Results, batches and reviews as text; connection pool of 1--10 \\
+Frontend & React, Vite, Tailwind CSS & Single-track, batch and review screens for desktop and mobile \\
+Web server & Nginx & Serves the React build and forwards \code{/api} to the backend \\
+Packaging & Docker, Docker Compose & One command starts the stack; profiles for the tunnel and backup services \\
+Remote access & Cloudflare Tunnel (\code{cloudflared}), Cloudflare Access & Outbound-only public address; sign-in in front of the API \\
+Backup & \code{pg\_dump}, shell scripts & Dumps every 6\,h kept 7 days; scripted restore \\
+API docs & OpenAPI 3.1, Swagger UI, ReDoc & Generated by FastAPI; one Markdown page per endpoint \\
+CI/CD & GitHub Actions, GitHub Container Registry (GHCR) & Checks on every pull request; image build and deployment on a release tag \\
+Testing & pytest, Vitest, Locust & Backend unit and integration tests, frontend tests, load tests \\
+Security & Bandit, pip-audit, npm audit, Trivy, OWASP ZAP & Code, dependency and image scans; baseline scan of the running API \\
+Project management & GitHub Issues (Kanban board), Git with pull requests & Backlog, work in progress, review of every change \\
 \bottomrule
 \end{tabularx}
 \end{table}

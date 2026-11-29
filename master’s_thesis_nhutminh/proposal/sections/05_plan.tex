@@ -21,7 +21,7 @@ Phase & Weeks & Main outputs \\
 Requirements and analysis & W1 & Scope, data license review, splits with hashes, reproducible training \\
 Architecture and database design & W1--3 & API contract, schema, concurrency design, ADRs \\
 Core implementation & W2--9 & Model validation, backend, frontend, CI/CD, deployment \\
-Testing and security audit & W7--10 & Error cases, scans, end-to-end and load tests, user study \\
+Testing and security audit & W6--10 & Error cases, scans, end-to-end and load tests, user study \\
 Deployment and handover & W9--12 & Public demo, documentation, thesis chapters, release \code{v1.0} \\
 \bottomrule
 \end{tabularx}
@@ -29,42 +29,45 @@ Deployment and handover & W9--12 & Public demo, documentation, thesis chapters, 
 
 \subsection{Project timeline and Milestones}
 
-Fig.~\ref{fig:gantt} shows the schedule and Table~\ref{tab:milestones} the milestones. Weeks~1 and~2
-are complete. Some Week~2 deliverables were taken further than planned: batch processing, the review
-endpoints and the Docker stack were built together with the API skeleton, which leaves room in
-Weeks~7--9.
+The project runs for twelve weeks, from the proposal submission on Tuesday, December 15, 2026 to
+Monday, March 8, 2027. Each week runs from Tuesday to Monday, and a milestone falls on the last day of
+its week. Fig.~\ref{fig:gantt} shows the schedule and Table~\ref{tab:milestones} the milestones.
+API~v1 and the MVP web interface are both due at the end of Week~7, before the Lunar New Year (\vn{Tết},
+February 6, 2027). Week~8 contains the holiday and has no planned work, so it absorbs delays from the
+earlier weeks.
 
-\fig{gantt.png}{Gantt chart. Filled bars are complete; the dashed line marks the proposal date.}{fig:gantt}
+\fig{gantt.png}{Gantt chart. The dashed line marks the proposal submission date, December 15, 2026;
+the grey bar marks the \vn{Tết} holiday week, which is kept as a buffer.}{fig:gantt}
 
 \begin{table}[tbp]
 \centering
 \caption{Milestones.}
 \label{tab:milestones}
-\begin{tabularx}{\textwidth}{@{}l l L l@{}}
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
 \toprule
-ID & Date & Milestone & State \\
+ID & Date & Milestone \\
 \midrule
-M1 & Oct 11 (W1) & Scope, data split and reproducibility fixed & \Done \\
-M2 & Oct 18 (W2) & Multi-seed results; API skeleton; database schema & \Done \\
-M3 & Oct 25 (W3) & Statistical decision gate (McNemar, bootstrap CI) & \Prog \\
-M4 & Nov 15 (W6) & Model frozen; sealed test set run once & \Plan \\
-M5 & Nov 22 (W7) & API v1 complete with parity report & \Plan \\
-M6 & Nov 29 (W8) & MVP web interface & \Plan \\
-M7 & Dec 6 (W9) & Public demo deployed & \Plan \\
-M8 & Dec 13 (W10) & Full test cycle and user study done & \Plan \\
-M9 & Dec 27 (W12) & Release \code{v1.0} and defense & \Plan \\
+M1 & Dec 21, 2026 (W1) & Scope, data split and reproducibility fixed \\
+M2 & Dec 28, 2026 (W2) & API contract and database schema fixed \\
+M3 & Jan 4, 2027 (W3) & Statistical decision gate (McNemar, bootstrap CI) \\
+M4 & Jan 25, 2027 (W6) & Model frozen; sealed test set run once \\
+M5 & Feb 1, 2027 (W7) & API v1 complete with parity report \\
+M6 & Feb 1, 2027 (W7) & MVP web interface \\
+M7 & Feb 15, 2027 (W9) & Public demo deployed \\
+M8 & Feb 22, 2027 (W10) & Full test cycle and user study done \\
+M9 & Mar 8, 2027 (W12) & Release \code{v1.0} and defense \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Feasibility assessment and Risk mitigation Strategy}
 
-The plan looks feasible within 12 weeks. The model is trained and validated over three seeds, the
-backend already runs in Docker with full parity, inference needs no GPU, and every tool in the stack
-is open source or has a free tier. The main external cost is GPU time: one training run takes 6.8--8.0
-hours on a rented V100, and the plan needs about four more runs (one retrain on the new split and
-the ablation arms). The official defense date has not been announced; the schedule will be adjusted
-when it is. Table~\ref{tab:risks} lists the identified risks.
+The plan looks feasible within 12 weeks. The model is trained and its three-seed results are
+published, inference needs no GPU, and every tool in the stack is open source or has a free tier. The
+main external cost is GPU time: one training run takes 6.8--8.0 hours on a rented V100, and the plan
+needs about four more runs (one retrain on the new split and the ablation arms). The \vn{Tết} week
+gives one week of slack. The official defense date has not been announced; the schedule will be
+adjusted when it is. Table~\ref{tab:risks} lists the identified risks.
 
 \begin{table}[tbp]
 \centering
@@ -74,15 +77,15 @@ when it is. Table~\ref{tab:risks} lists the identified risks.
 \toprule
 Risk Category & Identified Threat Description & Actionable Mitigation Strategy \\
 \midrule
-\textbf{Technical Risk} (L/I: H/M) & MF-SR-OCR is not significantly better than J1 at the W3 gate & Report the equivalence as a result; keep J1 as a configuration-only fallback \\
-\textbf{Technical Risk} (L/I: H/H) & The current checkpoint saw tracks that would form the sealed test set & Retrain once (seed 42, $\approx$7 GPU-hours) on the new split; use the sealed set exactly once \\
-\textbf{Technical Risk} (L/I: M/M) & CPU latency above 1\,s on the demo host & Measure on Linux (0.19--0.27\,s natively); tune threads; fall back to J1 ($4.17\times$ fewer operations) \\
+\textbf{Technical Risk} (L/I: H/M) & MF-SR-OCR is not significantly better than the variant without the super-resolution branch (w/o SR) at the W3 gate & Report the equivalence as a result; keep the w/o SR variant as a fallback selected by configuration \\
+\textbf{Technical Risk} (L/I: H/H) & The published checkpoint was trained on tracks that would form the sealed test set & Retrain once (seed 42, $\approx$7 GPU-hours) on the new split in W2; use the sealed set exactly once \\
+\textbf{Technical Risk} (L/I: M/M) & CPU latency above 1\,s on the demo host & Measure on the Linux demo host in W6; tune threads; fall back to the w/o SR variant ($4.17\times$ fewer operations) \\
 \textbf{Domain Risk} (L/I: H/H) & Parking lots in Vietnam use Vietnamese plates, which the model has not been trained on & State the Brazilian domain in the interface and the thesis; test 10 Vietnamese plates qualitatively; keep the layout rules configurable so a model trained on Vietnamese data can replace the current one \\
 \textbf{Data and Legal Risk} (L/I: H/H) & Dataset images cannot be shown publicly & Store no images; demo with own or openly licensed samples; dataset images only in the thesis and defense \\
 \textbf{Resource Risk} (L/I: M/M) & Limited GPU budget & One seed per ablation arm; reuse existing runs \\
-\textbf{Schedule Risk} (L/I: M/H) & UI scope grows; defense date not yet fixed & Freeze the UI at three screens after W8; MoSCoW priorities (Must have, Should have, Could have, Won't have); re-plan when the date is set \\
+\textbf{Schedule Risk} (L/I: M/H) & UI scope grows; defense date not yet fixed & Freeze the UI at three screens after W7; use the \vn{Tết} week (W8) as buffer; MoSCoW priorities (Must have, Should have, Could have, Won't have); re-plan when the date is set \\
 \textbf{Security Risk} (L/I: M/H) & The API has no accounts of its own & Expose it only behind Cloudflare Access; bind the database to localhost; scan images in CI \\
-\textbf{Operational Risk} (L/I: L/H) & Loss of reviewer corrections during the user study & Backups every 6\,h kept 7 days, manual dumps before and after sessions; restore tested \\
+\textbf{Operational Risk} (L/I: L/H) & Loss of reviewer corrections during the user study & Backups every 6\,h kept 7 days, manual dumps before and after sessions; restore drill in W9 \\
 \bottomrule
 \end{tabularx}
 \end{table}

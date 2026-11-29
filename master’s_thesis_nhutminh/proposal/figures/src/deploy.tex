@@ -16,7 +16,7 @@
   \draw[arr] (ru) -- (cf);
 
   % services
-  \node[svcbox] (web) at (3.85,-0.9) {\textbf{web} (W8)\\Nginx, React build\\\code{:80}, proxies API};
+  \node[svcbox] (web) at (3.85,-0.9) {\textbf{web} (W7)\\Nginx, React build\\\code{:80}, proxies API};
   \node[svcbox, line width=1pt] (api) at (7.0,-0.9) {\textbf{api}\\FastAPI, PyTorch\\\code{:8000}, 3\,GB limit};
   \node[svcbox, draw=cPurple, fill=fPurple, text width=27.5mm] (db) at (10.5,-0.9) {\textbf{db}\\\code{postgres:16-alpine}\\\code{127.0.0.1:5432}};
   \node[svcbox, draw=cOrange, fill=fOrange] (tun) at (3.85,-3.0) {\textbf{tunnel}\\\code{cloudflared},\\outbound only,\\profile \code{public}};

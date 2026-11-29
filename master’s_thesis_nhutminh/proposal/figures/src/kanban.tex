@@ -17,19 +17,19 @@
   \node[lbl, text=cGray] at (4*2.38+1.13,-0.42) {weekly report};
 
   \foreach \i/\y/\t in {
-     0/-0.95/{React screens (W8)},
+     0/-0.95/{React screens (W5--7)},
      0/-1.8/{Tunnel + Access (W9)},
      0/-2.65/{User study, SUS (W10)},
      0/-3.5/{Thesis ch.\ 4--5 (W11)},
      1/-0.95/{Ablation runs (W4)},
-     1/-1.8/{Threshold $\tau$ (W5)},
-     2/-0.95/{Paired tests, CI (W3)},
+     1/-1.8/{Thesis ch.\ 3 (W4)},
+     2/-0.95/{Paired tests, bootstrap (W3)},
      2/-1.8/{CI workflows (W3--4)},
-     3/-0.95/{Held-out split, retrain},
-     4/-0.95/{Multi-seed S1, J1, S4},
-     4/-1.8/{API v1 + parity 999/999},
-     4/-2.65/{Docker + PostgreSQL},
-     4/-3.5/{API docs, DB schema}}
+     3/-0.95/{Core API, batch (W2--3)},
+     3/-1.8/{Docker + PostgreSQL (W2--3)},
+     4/-0.95/{Scope, data splits (W1)},
+     4/-1.8/{API contract, DB schema (W1--2)},
+     4/-2.65/{Retrain on new split (W2)}}
     \node[card, anchor=north] at (\i*2.38+1.13,\y+0.25) {\t};
   \node[base, draw=cGreen, fill=fGreen, font=\lblfont, text width=113mm, anchor=north west, align=left]
     at (0,-4.6) {\textbf{Definition of done}: code merged through a pull request; lint, tests and scans pass in CI;
