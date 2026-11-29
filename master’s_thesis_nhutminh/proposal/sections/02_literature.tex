@@ -11,9 +11,9 @@ abstain from a reading.
 \textbf{Commercial ALPR services and cloud OCR.} Rekor (the company behind OpenALPR)
 \cite{openalpr}, Plate Recognizer \cite{platerecognizer} and the text detection feature of Amazon
 Rekognition are mature products, and dedicated ALPR systems are common in parking access control.
-They handle many countries and camera types, scale on demand and come with documentation and
-support. They take one image per request, and the cloud versions process images on the provider's
-servers, with a price per call.
+They support many countries and camera types, scale on demand, and come with documentation and
+support. Each request carries one image, and the cloud versions process it on the provider's servers
+and charge per call.
 
 \textbf{Open-source OCR libraries.} The open-source OpenALPR engine \cite{openalpr} and general OCR
 systems such as PP-OCR can be self-hosted and adapted. They are designed for images in which the
@@ -49,8 +49,8 @@ Research LR models & 1--5 frames & training code & Target the right images; pack
 
 \subsection{Technical gaps / Limitations of current approaches}
 
-The solutions above work in the settings they were built for. For low-resolution surveillance
-tracks, the material reviewed leaves five needs open.
+The solutions above work in the settings they were built for, but on low-resolution surveillance
+tracks they leave five needs open.
 
 \begin{description}
   \item[G1. Resolution.] At five to seven pixels per character, the input is below the range that

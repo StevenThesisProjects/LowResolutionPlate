@@ -4,30 +4,31 @@
 
 \subsection{Background}
 
-The project serves parking facilities: car parks of apartment and office buildings, shopping-center
-garages and paid lots for cars and motorbikes. Staff record each vehicle at the entry and exit lanes,
-look a vehicle up when a customer loses a ticket or disputes a fee, and reconcile the records at the
-end of a shift. Automatic License Plate Recognition (ALPR) turns camera images into plate text and
-performs well when the plate is large and sharp \cite{laroca2018robust}. Many facilities, however,
-rely on low-cost overview cameras placed some distance from the lane and keep compressed recordings,
-so the plate may cover only a few dozen pixels. In those cases staff fall back to reading the footage
-themselves.
+The project targets parking facilities: car parks in apartment and office buildings,
+shopping-center garages, and paid lots for cars and motorbikes. At these sites, staff record every
+vehicle at the entry and exit lanes, look a vehicle up when a customer loses a ticket or disputes a
+fee, and reconcile the records at the end of each shift. Automatic License Plate Recognition (ALPR)
+turns camera images into plate text and works well when the plate is large and sharp
+\cite{laroca2018robust}. Many facilities, however, use low-cost overview cameras mounted some
+distance from the lane and keep only compressed recordings, so a plate may cover a few dozen pixels.
+Staff then have to read the footage themselves.
 
 The ICPR 2026 Low-Resolution License Plate Recognition (LRLPR) benchmark \cite{laroca2026icpr}
-captures this setting. It provides 20{,}000 training \emph{tracks}. Each track holds five
-low-resolution (LR) crops of the same plate, about $46\times19$ pixels on average, five
-high-resolution (HR) crops and the plate text. Plates follow two Brazilian layouts, \code{LLLNNNN}
-and \code{LLLNLNN}, and a track counts as correct only when all seven characters match. With five
-to seven pixels of width per character, a single frame often leaves some glyphs ambiguous.
+reproduces this setting. Its 20{,}000 training \emph{tracks} each hold five low-resolution (LR)
+crops of the same plate (about $46\times19$ pixels on average), five high-resolution (HR) crops and
+the plate text. The plates follow two Brazilian layouts, \code{LLLNNNN} and \code{LLLNLNN}, and a
+track counts as correct only when all seven characters match. At five to seven pixels of width per
+character, one frame on its own often leaves some characters ambiguous.
 
-The author's model MF-SR-OCR restores and reads these tracks by combining the five frames. The
-paper describing it is to be presented at the EAI FPT International Conference on Intelligent
-Systems and Advanced Technologies (EAI FISAT 2026), November 25--27, 2026, at FPT University,
-Ho Chi Minh City\footnote{\url{https://daihoc.fpt.edu.vn/hcm/hoi-nghi-fisat/}}. Today the
-model exists as research code: training scripts, evaluation scripts and checkpoints. This capstone
-turns it into a web application that parking staff can use. The benchmark plates are Brazilian and
-the model is trained on them, so the system is built and evaluated on that domain. Vietnamese plates follow other layouts, often on two rows, and supporting them needs labeled
-Vietnamese data; this is outside the present scope (Section~1.4).
+MF-SR-OCR, the author's model for this benchmark, reads a track by restoring and fusing all five
+frames. The author presented the paper on MF-SR-OCR at the FPT International Conference on
+Intelligent Systems \& Advanced Technologies (FISAT 2026), FPT University HCMC, in November 2026.
+% TODO: cite the FISAT 2026 paper (add it to refs.bib) once the proceedings are published.
+So far the model exists only as research code: training scripts, evaluation scripts and
+checkpoints. This capstone turns it into a web application that parking staff can use. Because the
+model was trained on the Brazilian plates of the benchmark, the system is built and evaluated on
+that domain. Vietnamese plates use other layouts, often on two rows, and supporting them would need
+labeled Vietnamese data, which is outside the present scope (Section~1.4).
 
 \textbf{Stakeholders.} Table~\ref{tab:stakeholders} lists who is affected and what each group needs.
 Fig.~\ref{fig:usecase} shows the use cases in scope.
@@ -55,9 +56,9 @@ runs the stack; the ML engineer manages the model and the threshold $\tau$.}{fig
 
 \subsection{Practical problem statement and User pain-point}
 
-Parking staff currently have no tool that uses all the frames in which a vehicle appears, indicates
-which automatic readings are reliable, and helps them correct the others. Fig.~\ref{fig:workflow}
-compares the current workflow with the proposed one. The problem breaks down into five pain points.
+Parking staff have no tool today that uses every frame in which a vehicle appears, shows which
+automatic readings are reliable, and helps them correct the rest. Fig.~\ref{fig:workflow} compares
+the current workflow with the proposed one, and the problem breaks down into five pain points.
 
 \begin{description}
   \item[P1. Accuracy.] On the 999 validation tracks, a single-frame CRNN reads $74.45\%$ of tracks
